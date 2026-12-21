@@ -1,18 +1,19 @@
 export class Project {
   constructor(name) {
     this.name = name;
-    this.todoList = [];
+    this.todos = [];
+    this.id = crypto.randomUUID();
   }
 
-  addTodo(item) {
-    this.todoList.push(item);
+  addTodo(todo) {
+    this.todos.push(todo);
   }
 
   removeTodo(id) {
-    this.todoList = this.todoList.filter((item) => item.id !== id);
+    this.todos = this.todos.filter((todo) => todo.id !== id);
   }
 
-  logProject() {
-    console.log(`${this.name} todos are`, this.todoList);
+  log() {
+    console.log(`${this.name} todos are`, this.todos);
   }
 }

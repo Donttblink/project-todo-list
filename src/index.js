@@ -1,6 +1,7 @@
 import "./styles.css";
 import { ToDo } from "./todo";
 import { Project } from "./project";
+import { addProject, removeProject, getProjects } from "./projectManager";
 
 const todo = new ToDo("Todo", "make a todo item", "today", "high");
 const todo2 = new ToDo(
@@ -10,19 +11,29 @@ const todo2 = new ToDo(
   "medium",
 );
 const project = new Project("First Project");
+const project2 = new Project("Second Project");
 
-todo.logTodo();
+todo.log();
 todo.toggleComplete();
-todo.logTodo();
+todo.log();
 todo.toggleComplete();
-todo.logTodo();
+todo.log();
 todo.setPriority("low");
-todo.logTodo();
-todo.setPriority("banana");
-todo.logTodo();
+todo.log();
 
 project.addTodo(todo);
 project.addTodo(todo2);
-project.logProject();
+project.log();
 project.removeTodo(todo.id);
-project.logProject();
+project.log();
+
+project2.addTodo(todo);
+project2.addTodo(todo2);
+
+console.log(getProjects());
+addProject(project);
+console.log(getProjects());
+addProject(project2);
+console.log(getProjects());
+removeProject(project.id);
+console.log(getProjects());

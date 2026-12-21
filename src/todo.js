@@ -1,11 +1,11 @@
-export const todoPriority = ["low", "medium", "high", "urgent"];
+export const PRIORITIES = ["low", "medium", "high", "urgent"];
 
 export class ToDo {
-  constructor(title, description, duedate, priority) {
+  constructor(title, description, dueDate, priority) {
     this.title = title;
     this.description = description;
-    this.duedate = duedate;
-    if (todoPriority.includes(priority)) {
+    this.dueDate = dueDate;
+    if (PRIORITIES.includes(priority)) {
       this.priority = priority;
     } else {
       this.priority = "medium";
@@ -19,12 +19,12 @@ export class ToDo {
   }
 
   setPriority(newPriority) {
-    if (todoPriority.includes(newPriority)) this.priority = newPriority;
+    if (PRIORITIES.includes(newPriority)) this.priority = newPriority;
   }
 
-  logTodo() {
+  log() {
     console.log(
-      `${this.title}: ${this.description} is due ${this.duedate} with a ${this.priority} priority`,
+      `${this.title}: ${this.description} is due ${this.dueDate} with a ${this.priority} priority`,
       this.completed,
     );
   }
