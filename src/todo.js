@@ -10,6 +10,7 @@ export class ToDo {
     } else {
       this.priority = "medium";
     }
+    this.id = crypto.randomUUID();
     this.completed = false;
   }
 

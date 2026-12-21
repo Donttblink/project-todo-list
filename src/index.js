@@ -24,3 +24,5 @@ todo.logTodo();
 project.addTodo(todo);
 project.addTodo(todo2);
 project.logProject();
+project.removeTodo(todo.id);
+project.logProject();
