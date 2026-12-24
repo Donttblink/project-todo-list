@@ -37,3 +37,6 @@ addProject(project2);
 console.log(getProjects());
 removeProject(project.id);
 console.log(getProjects());
+
+todo.update({ description: "new text" });
+todo.log();
