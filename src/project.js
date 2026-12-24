@@ -13,6 +13,10 @@ export class Project {
     this.todos = this.todos.filter((todo) => todo.id !== id);
   }
 
+  setName(newName) {
+    if (newName !== undefined) this.name = newName;
+  }
+
   log() {
     console.log(`${this.name} todos are`, this.todos);
   }

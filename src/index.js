@@ -2,6 +2,7 @@ import "./styles.css";
 import { ToDo } from "./todo";
 import { Project } from "./project";
 import { addProject, removeProject, getProjects } from "./projectManager";
+import { listProjects } from "./dom";
 
 const todo = new ToDo("Todo", "make a todo item", "today", "high");
 const todo2 = new ToDo(
@@ -37,6 +38,9 @@ addProject(project2);
 console.log(getProjects());
 removeProject(project.id);
 console.log(getProjects());
+project.setName("new name");
 
 todo.update({ description: "new text" });
 todo.log();
+
+listProjects();

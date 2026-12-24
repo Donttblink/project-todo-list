@@ -12,7 +12,6 @@ export class ToDo {
     }
     this.id = crypto.randomUUID();
     this.completed = false;
-    this.edit = false;
   }
 
   toggleComplete() {
