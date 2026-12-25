@@ -1,11 +1,13 @@
 import { defaultProject, getProjects } from "./projectManager";
 import { addProject } from "./projectManager";
 import { Project } from "./project";
+import { PRIORITIES } from "./todo";
 
 const projectDesk = document.querySelector(".content");
 const projectBar = document.createElement("aside");
 const projectList = document.createElement("div");
 const addProjectForm = document.createElement("form");
+const projectArea = document.createElement("div");
 const projectContent = document.createElement("div");
 const projectNameInput = document.createElement("input");
 const projectFormLabel = document.createElement("label");
@@ -23,7 +25,8 @@ projectFormBtn.textContent = "Add Quest";
 projectFormLabel.appendChild(projectNameInput);
 addProjectForm.appendChild(projectFormLabel);
 addProjectForm.appendChild(projectFormBtn);
-projectDesk.appendChild(projectContent);
+projectArea.appendChild(projectContent);
+projectDesk.appendChild(projectArea);
 
 addProjectForm.addEventListener("submit", (e) => {
   e.preventDefault();
@@ -69,3 +72,24 @@ export function renderProject() {
     todoList.appendChild(todoListItem);
   }
 }
+
+const addTodoForm = document.createElement("form");
+const todoTitle = document.createElement("input");
+const todoDescription = document.createElement("textarea");
+const todoDueDate = document.createElement("input");
+const todoPriority = document.createElement("select");
+
+todoTitle.classList.add("todo-title");
+todoDescription.classList.add("todo-description");
+todoDueDate.classList.add("todo-duedate");
+todoDueDate.type = "date";
+todoPriority.classList.add("todo-priority");
+for (const priority of PRIORITIES) {
+}
+
+addTodoForm.appendChild(todoTitle);
+addTodoForm.appendChild(todoDescription);
+addTodoForm.appendChild(todoDueDate);
+addTodoForm.appendChild(todoPriority);
+
+projectArea.appendChild(addTodoForm);
