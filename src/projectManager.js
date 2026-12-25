@@ -14,6 +14,6 @@ export function getProjects() {
   return projects;
 }
 
-const defaultProject = new Project("Default");
+export const defaultProject = new Project("Default");
 
 addProject(defaultProject);
