@@ -77,11 +77,18 @@ export function renderProject() {
     checkbox.type = "checkbox";
     checkbox.checked = todo.completed;
     if (todo.completed === true) {
-      checkbox.classList.add("completed");
+      todoListItem.classList.add("completed");
     }
     todoListItem.appendChild(checkbox);
     checkbox.addEventListener("change", (e) => {
       todo.toggleComplete();
+      renderProject();
+    });
+    let deleteBtn = document.createElement("button");
+    deleteBtn.textContent = "x";
+    todoListItem.appendChild(deleteBtn);
+    deleteBtn.addEventListener("click", () => {
+      currentProject.removeTodo(todo.id);
       renderProject();
     });
   }
