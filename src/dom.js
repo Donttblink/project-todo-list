@@ -1,7 +1,6 @@
-import { defaultProject, getProjects } from "./projectManager";
-import { addProject } from "./projectManager";
+import { defaultProject, getProjects, addProject } from "./projectManager";
 import { Project } from "./project";
-import { PRIORITIES } from "./todo";
+import { ToDo, PRIORITIES } from "./todo";
 
 const projectDesk = document.querySelector(".content");
 const projectBar = document.createElement("aside");
@@ -17,6 +16,7 @@ projectBar.classList.add("project-bar");
 projectContent.classList.add("project-content");
 projectList.classList.add("project-list");
 addProjectForm.classList.add("project-add-form");
+projectArea.classList.add("project-area");
 projectDesk.appendChild(projectBar);
 projectBar.appendChild(projectList);
 projectBar.appendChild(addProjectForm);
@@ -62,22 +62,64 @@ export function renderProject() {
   let todos = currentProject.todos;
   let todoListTitle = document.createElement("h1");
   let todoList = document.createElement("ul");
+  todoList.classList.add("todo-list");
 
   todoListTitle.textContent = currentProject.name;
   projectContent.appendChild(todoListTitle);
   projectContent.appendChild(todoList);
   for (const todo of todos) {
     let todoListItem = document.createElement("li");
+    todoListItem.classList.add("todo-item");
     todoListItem.textContent = todo.title;
     todoList.appendChild(todoListItem);
+    const checkbox = document.createElement("input");
+    checkbox.classList.add("checkbox-status");
+    checkbox.type = "checkbox";
+    checkbox.checked = todo.completed;
+    if (todo.completed === true) {
+      checkbox.classList.add("completed");
+    }
+    todoListItem.appendChild(checkbox);
+    checkbox.addEventListener("change", (e) => {
+      todo.toggleComplete();
+      renderProject();
+    });
   }
 }
 
 const addTodoForm = document.createElement("form");
+addTodoForm.classList.add("todo-form");
+const todoTitleLabel = document.createElement("label");
 const todoTitle = document.createElement("input");
+const todoDescriptionLabel = document.createElement("label");
 const todoDescription = document.createElement("textarea");
+const todoDueDateLabel = document.createElement("label");
 const todoDueDate = document.createElement("input");
+const todoPriorityLabel = document.createElement("label");
 const todoPriority = document.createElement("select");
+const addTodoBtnRow = document.createElement("div");
+const addTodoBtn = document.createElement("button");
+
+todoTitleLabel.textContent = "Name";
+todoTitleLabel.classList.add("form-row");
+todoTitleLabel.classList.add("todo-title-label");
+todoTitleLabel.appendChild(todoTitle);
+todoDescriptionLabel.textContent = "Description";
+todoDescriptionLabel.classList.add("form-row");
+todoDescriptionLabel.classList.add("todo-description-label");
+todoDescriptionLabel.appendChild(todoDescription);
+todoDueDateLabel.textContent = "Due";
+todoDueDateLabel.classList.add("form-row");
+todoDueDateLabel.classList.add("todo-due-date-label");
+todoDueDateLabel.appendChild(todoDueDate);
+todoPriorityLabel.textContent = "Priority";
+todoPriorityLabel.classList.add("form-row");
+todoPriorityLabel.classList.add("todo-priority-label");
+todoPriorityLabel.appendChild(todoPriority);
+addTodoBtnRow.classList.add("form-row");
+addTodoBtnRow.classList.add("form-submit");
+addTodoBtnRow.appendChild(addTodoBtn);
+addTodoBtn.textContent = "Add Todo";
 
 todoTitle.classList.add("todo-title");
 todoDescription.classList.add("todo-description");
@@ -85,11 +127,32 @@ todoDueDate.classList.add("todo-duedate");
 todoDueDate.type = "date";
 todoPriority.classList.add("todo-priority");
 for (const priority of PRIORITIES) {
+  const option = document.createElement("option");
+  option.value = priority;
+  option.textContent = priority;
+  if (option.value === "medium") {
+    option.defaultSelected = true;
+  }
+  todoPriority.appendChild(option);
 }
 
-addTodoForm.appendChild(todoTitle);
-addTodoForm.appendChild(todoDescription);
-addTodoForm.appendChild(todoDueDate);
-addTodoForm.appendChild(todoPriority);
+addTodoForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+
+  const title = todoTitle.value.trim() || "New Todo";
+  const description = todoDescription.value;
+  const dueDate = todoDueDate.value;
+  const priority = todoPriority.value;
+  const newTodo = new ToDo(title, description, dueDate, priority);
+  currentProject.addTodo(newTodo);
+  addTodoForm.reset();
+  renderProject();
+});
+
+addTodoForm.appendChild(todoTitleLabel);
+addTodoForm.appendChild(todoDescriptionLabel);
+addTodoForm.appendChild(todoDueDateLabel);
+addTodoForm.appendChild(todoPriorityLabel);
+addTodoForm.appendChild(addTodoBtnRow);
 
 projectArea.appendChild(addTodoForm);
