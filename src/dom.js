@@ -1,8 +1,9 @@
 import { defaultProject, getProjects, addProject } from "./projectManager";
 import { Project } from "./project";
 import { ToDo, PRIORITIES } from "./todo";
+import { saveProjects } from "./storage";
 
-let currentProject = defaultProject;
+let currentProject = null;
 let openTodoId = null;
 let editingTodoId = null;
 
@@ -79,7 +80,7 @@ addProjectForm.addEventListener("submit", (e) => {
   const newProject = new Project(name);
   addProject(newProject);
   addProjectForm.reset();
-  listProjects();
+  saveAndRender();
 });
 
 addTodoForm.addEventListener("submit", (e) => {
@@ -92,7 +93,7 @@ addTodoForm.addEventListener("submit", (e) => {
   const newTodo = new ToDo(title, description, dueDate, priority);
   currentProject.addTodo(newTodo);
   addTodoForm.reset();
-  renderProject();
+  saveAndRender();
 });
 
 export function listProjects() {
@@ -113,6 +114,9 @@ export function listProjects() {
 }
 
 export function renderProject() {
+  if (currentProject === null) {
+    currentProject = getProjects()[0];
+  }
   projectContent.innerHTML = "";
   const todos = currentProject.todos;
   const todoListTitle = document.createElement("h1");
@@ -157,14 +161,14 @@ function createTodoItem(todo) {
   summary.appendChild(checkbox);
   checkbox.addEventListener("change", (e) => {
     todo.toggleComplete();
-    renderProject();
+    saveAndRender();
   });
   let deleteBtn = document.createElement("button");
   deleteBtn.textContent = "x";
   summary.appendChild(deleteBtn);
   deleteBtn.addEventListener("click", () => {
     currentProject.removeTodo(todo.id);
-    renderProject();
+    saveAndRender();
   });
   return item;
 }
@@ -242,7 +246,7 @@ function createTodoForm(todo) {
       priority: priorityEdit.value,
     });
     editingTodoId = null;
-    renderProject();
+    saveAndRender();
   });
 
   cancelBtn.addEventListener("click", (e) => {
@@ -252,4 +256,10 @@ function createTodoForm(todo) {
   });
 
   return form;
+}
+
+function saveAndRender() {
+  saveProjects();
+  listProjects();
+  renderProject();
 }

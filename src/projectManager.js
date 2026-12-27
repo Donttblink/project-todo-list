@@ -1,6 +1,9 @@
 import { Project } from "./project";
-
 let projects = [];
+
+export function setProjects(newProjects) {
+  projects = newProjects;
+}
 
 export function addProject(project) {
   projects.push(project);
