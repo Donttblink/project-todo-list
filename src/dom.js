@@ -138,7 +138,11 @@ function createTodoItem(todo) {
   title.textContent = todo.title;
   summary.appendChild(title);
   details.appendChild(summary);
-  details.appendChild(createTodoView(todo));
+  if (editingTodoId === todo.id) {
+    details.appendChild(createTodoForm(todo));
+  } else {
+    details.appendChild(createTodoView(todo));
+  }
   details.addEventListener("toggle", () => {
     openTodoId = details.open ? todo.id : null;
   });
@@ -189,5 +193,63 @@ function createTodoView(todo) {
   dueDate.textContent = `Due: ${todo.dueDate}`;
   priority.textContent = `Priority: ${todo.priority}`;
   editBtn.textContent = "Edit";
+
+  editBtn.addEventListener("click", () => {
+    editingTodoId = todo.id;
+    renderProject();
+  });
   return container;
+}
+
+function createTodoForm(todo) {
+  const form = document.createElement("form");
+  const titleEdit = document.createElement("input");
+  const descriptionEdit = document.createElement("textarea");
+  const dueDateEdit = document.createElement("input");
+  const priorityEdit = document.createElement("select");
+  const saveBtn = document.createElement("button");
+  const cancelBtn = document.createElement("button");
+
+  form.appendChild(createFormRow("Name", titleEdit));
+  form.appendChild(createFormRow("Description", descriptionEdit));
+  form.appendChild(createFormRow("Due", dueDateEdit));
+  form.appendChild(createFormRow("Priority", priorityEdit));
+  form.appendChild(saveBtn);
+  form.appendChild(cancelBtn);
+
+  dueDateEdit.type = "date";
+  titleEdit.value = todo.title;
+  descriptionEdit.value = todo.description;
+  dueDateEdit.value = todo.dueDate;
+  saveBtn.textContent = "Save";
+  cancelBtn.textContent = "Cancel";
+  cancelBtn.type = "button";
+
+  for (const priority of PRIORITIES) {
+    const option = document.createElement("option");
+    option.value = priority;
+    option.textContent = priority;
+    priorityEdit.appendChild(option);
+  }
+  priorityEdit.value = todo.priority;
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    todo.update({
+      title: titleEdit.value.trim() || todo.title,
+      description: descriptionEdit.value,
+      dueDate: dueDateEdit.value,
+      priority: priorityEdit.value,
+    });
+    editingTodoId = null;
+    renderProject();
+  });
+
+  cancelBtn.addEventListener("click", (e) => {
+    e.preventDefault();
+    editingTodoId = null;
+    renderProject();
+  });
+
+  return form;
 }
