@@ -10,6 +10,7 @@ export function addProject(project) {
 }
 
 export function removeProject(id) {
+  if (id === projects[0].id) return;
   projects = projects.filter((project) => project.id !== id);
 }
 
@@ -17,6 +18,6 @@ export function getProjects() {
   return projects;
 }
 
-export const defaultProject = new Project("Default");
+const defaultProject = new Project("Default");
 
 addProject(defaultProject);

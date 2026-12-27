@@ -1,4 +1,4 @@
-import { defaultProject, getProjects, addProject } from "./projectManager";
+import { removeProject, getProjects, addProject } from "./projectManager";
 import { Project } from "./project";
 import { ToDo, PRIORITIES } from "./todo";
 import { saveProjects } from "./storage";
@@ -102,12 +102,25 @@ export function listProjects() {
   for (const project of projects) {
     const projectSlot = document.createElement("div");
     const projectName = document.createElement("h2");
+    const removeBtn = document.createElement("button");
+    removeBtn.textContent = "Abandon Quest";
     projectSlot.addEventListener("click", () => {
       currentProject = project;
       renderProject();
     });
+    removeBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      removeProject(project.id);
+      if (project === currentProject) {
+        currentProject = projects[0];
+      }
+      saveAndRender();
+    });
     projectName.textContent = project.name;
     projectSlot.appendChild(projectName);
+    if (project !== projects[0]) {
+      projectSlot.appendChild(removeBtn);
+    }
     projectSlot.classList.add("project-slot");
     projectList.appendChild(projectSlot);
   }
