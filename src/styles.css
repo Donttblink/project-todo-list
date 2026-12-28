@@ -64,8 +64,17 @@ h6 {
 
 .content {
   display: flex;
+  flex-direction: column;
+}
+.project-header {
+  align-self: center;
+  font-size: xx-large;
+  font-weight: bold;
 }
 
+.quest-log {
+  display: flex;
+}
 .completed {
   text-decoration: line-through;
 }

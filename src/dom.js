@@ -9,19 +9,46 @@ let openTodoId = null;
 let editingTodoId = null;
 
 const projectDesk = document.querySelector(".content");
+const projectHeader = document.createElement("header");
+const questlog = document.createElement("div");
 const projectBar = document.createElement("aside");
 const projectList = document.createElement("div");
 const projectArea = document.createElement("div");
 const projectContent = document.createElement("div");
+const projectFooter = document.createElement("footer");
+const addQuest = document.createElement("button");
+const abandonQuest = document.createElement("button");
+const addQuestLine = document.createElement("button");
+const abandonQuestLine = document.createElement("button");
 
+projectHeader.classList.add("project-header");
+projectHeader.textContent = "Quest Log";
+questlog.classList.add("quest-log");
 projectBar.classList.add("project-bar");
 projectList.classList.add("project-list");
 projectArea.classList.add("project-area");
 projectContent.classList.add("project-content");
+projectFooter.classList.add("project-footer");
+addQuest.classList.add("project-button", "add-quest");
+addQuest.textContent = "Add Quest";
+addQuestLine.classList.add("project-button", "add-quest-line");
+addQuestLine.textContent = "Add Quest Line";
+abandonQuest.classList.add("project-button", "abandon-quest");
+abandonQuest.textContent = "Abandon Quest";
+abandonQuestLine.classList.add("project-button", "abandon-quest-line");
+abandonQuestLine.textContent = "Abandon Quest Line";
 
-projectDesk.appendChild(projectBar);
-projectDesk.appendChild(projectArea);
+projectFooter.appendChild(addQuestLine);
+projectFooter.appendChild(abandonQuestLine);
+projectFooter.appendChild(addQuest);
+projectFooter.appendChild(abandonQuest);
+
+questlog.appendChild(projectBar);
+questlog.appendChild(projectArea);
 projectBar.appendChild(projectList);
+projectDesk.appendChild(projectHeader);
+projectDesk.appendChild(questlog);
+projectDesk.appendChild(projectFooter);
 projectArea.appendChild(projectContent);
 
 const addProjectForm = document.createElement("form");
@@ -139,7 +166,7 @@ export function renderProject() {
   const activeTodo = todos.find((todo) => todo.id === selectedTodoId);
 
   if (activeTodo === undefined) {
-    const noTodo = document.createElement("h1");
+    const noTodo = document.createElement("h2");
     noTodo.textContent = "Select a Quest and start your journey";
     projectContent.appendChild(noTodo);
     return;
