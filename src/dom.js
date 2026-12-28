@@ -231,16 +231,19 @@ function createFormRow(labelText, input) {
 
 function createTodoView(todo) {
   const container = document.createElement("div");
+  const title = document.createElement("h2");
   const description = document.createElement("p");
   const dueDate = document.createElement("p");
   const priority = document.createElement("p");
   const editBtn = document.createElement("button");
 
+  container.appendChild(title);
   container.appendChild(description);
   container.appendChild(dueDate);
   container.appendChild(priority);
   container.appendChild(editBtn);
 
+  title.textContent = `${todo.title}`;
   description.textContent = `Task: ${todo.description}`;
   dueDate.textContent = `Due: ${todo.dueDate}`;
   priority.textContent = `Priority: ${todo.priority}`;
@@ -322,6 +325,9 @@ function createSideBarTodo(todo, project) {
   todoChecked.checked = todo.completed;
   todoSlot.appendChild(todoName);
   todoSlot.appendChild(todoChecked);
+  if (todo.id === selectedTodoId) {
+    todoSlot.classList.add("selected-todo");
+  }
   todoSlot.classList.add(`priority-${todo.priority}`);
   if (todo.completed) {
     todoName.classList.add("completed");
@@ -337,6 +343,7 @@ function createSideBarTodo(todo, project) {
     e.stopPropagation();
     currentProject = project;
     selectedTodoId = todo.id;
+    listProjects();
     renderProject();
   });
   return todoSlot;
