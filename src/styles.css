@@ -65,3 +65,7 @@ h6 {
 .content {
   display: flex;
 }
+
+.completed {
+  text-decoration: line-through;
+}

@@ -4,6 +4,7 @@ import { ToDo, PRIORITIES } from "./todo";
 import { saveProjects } from "./storage";
 
 let currentProject = null;
+let selectedTodoId = null;
 let openTodoId = null;
 let editingTodoId = null;
 
@@ -118,6 +119,9 @@ export function listProjects() {
     });
     projectName.textContent = project.name;
     projectSlot.appendChild(projectName);
+    for (const todo of project.todos) {
+      projectSlot.appendChild(createSideBarTodo(todo, project));
+    }
     if (project !== projects[0]) {
       projectSlot.appendChild(removeBtn);
     }
@@ -132,15 +136,18 @@ export function renderProject() {
   }
   projectContent.innerHTML = "";
   const todos = currentProject.todos;
-  const todoListTitle = document.createElement("h1");
-  const todoList = document.createElement("ul");
-  todoList.classList.add("todo-list");
+  const activeTodo = todos.find((todo) => todo.id === selectedTodoId);
 
-  todoListTitle.textContent = currentProject.name;
-  projectContent.appendChild(todoListTitle);
-  projectContent.appendChild(todoList);
-  for (const todo of todos) {
-    todoList.appendChild(createTodoItem(todo));
+  if (activeTodo === undefined) {
+    const noTodo = document.createElement("h1");
+    noTodo.textContent = "Select a Quest and start your journey";
+    projectContent.appendChild(noTodo);
+    return;
+  }
+  if (activeTodo.id === editingTodoId) {
+    projectContent.appendChild(createTodoForm(activeTodo));
+  } else {
+    projectContent.appendChild(createTodoView(activeTodo));
   }
 }
 
@@ -275,4 +282,34 @@ function saveAndRender() {
   saveProjects();
   listProjects();
   renderProject();
+}
+
+function createSideBarTodo(todo, project) {
+  const todoSlot = document.createElement("div");
+  const todoName = document.createElement("span");
+  const todoChecked = document.createElement("input");
+
+  todoName.textContent = todo.title;
+  todoChecked.type = "checkbox";
+  todoChecked.checked = todo.completed;
+  todoSlot.appendChild(todoName);
+  todoSlot.appendChild(todoChecked);
+  todoSlot.classList.add(`priority-${todo.priority}`);
+  if (todo.completed) {
+    todoName.classList.add("completed");
+  }
+
+  todoChecked.addEventListener("click", (e) => {
+    e.stopPropagation();
+    todo.toggleComplete();
+    saveAndRender();
+  });
+
+  todoSlot.addEventListener("click", (e) => {
+    e.stopPropagation();
+    currentProject = project;
+    selectedTodoId = todo.id;
+    renderProject();
+  });
+  return todoSlot;
 }
