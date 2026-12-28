@@ -5,7 +5,6 @@ import { saveProjects } from "./storage";
 
 let currentProject = null;
 let selectedTodoId = null;
-let openTodoId = null;
 let editingTodoId = null;
 
 const projectDesk = document.querySelector(".content");
@@ -55,23 +54,29 @@ const addProjectForm = document.createElement("form");
 const projectNameInput = document.createElement("input");
 const projectFormLabel = document.createElement("label");
 const projectFormBtn = document.createElement("button");
+const projectFormCancelBtn = document.createElement("button");
 
 addProjectForm.classList.add("project-add-form");
-projectFormLabel.textContent = "New Quest";
-projectFormBtn.textContent = "Add Quest";
+projectFormLabel.textContent = "New Quest Line";
+projectFormBtn.textContent = "Add Quest Line";
+projectFormCancelBtn.textContent = "Cancel";
+projectFormCancelBtn.type = "button";
 
 projectFormLabel.appendChild(projectNameInput);
 addProjectForm.appendChild(projectFormLabel);
 addProjectForm.appendChild(projectFormBtn);
-projectBar.appendChild(addProjectForm);
+addProjectForm.appendChild(projectFormCancelBtn);
+const questLineDialog = createDialog(addProjectForm);
 
 const addTodoForm = document.createElement("form");
 const todoTitleInput = document.createElement("input");
 const todoDescriptionInput = document.createElement("textarea");
 const todoDueDateInput = document.createElement("input");
 const todoPriorityInput = document.createElement("select");
+const questLineHeading = document.createElement("h1");
 const addTodoBtnRow = document.createElement("div");
 const addTodoBtn = document.createElement("button");
+const addTodoCancelBtn = document.createElement("button");
 
 addTodoForm.classList.add("todo-form");
 todoTitleInput.classList.add("todo-title");
@@ -79,8 +84,10 @@ todoDescriptionInput.classList.add("todo-description");
 todoDueDateInput.classList.add("todo-duedate");
 todoDueDateInput.type = "date";
 todoPriorityInput.classList.add("todo-priority");
-addTodoBtn.textContent = "Add Todo";
+addTodoBtn.textContent = "Add Quest";
 addTodoBtnRow.classList.add("form-row", "form-submit");
+addTodoCancelBtn.textContent = "Cancel";
+addTodoCancelBtn.type = "button";
 
 for (const priority of PRIORITIES) {
   const option = document.createElement("option");
@@ -93,28 +100,48 @@ for (const priority of PRIORITIES) {
 }
 
 addTodoBtnRow.appendChild(addTodoBtn);
+addTodoBtnRow.appendChild(addTodoCancelBtn);
+addTodoForm.appendChild(questLineHeading);
 addTodoForm.appendChild(createFormRow("Name", todoTitleInput));
 addTodoForm.appendChild(createFormRow("Description", todoDescriptionInput));
 addTodoForm.appendChild(createFormRow("Due", todoDueDateInput));
 addTodoForm.appendChild(createFormRow("Priority", todoPriorityInput));
 
 addTodoForm.appendChild(addTodoBtnRow);
-projectArea.appendChild(addTodoForm);
+const questDialog = createDialog(addTodoForm);
+
+addQuestLine.addEventListener("click", () => {
+  questLineDialog.showModal();
+});
+projectFormCancelBtn.addEventListener("click", () => {
+  addProjectForm.reset();
+  questLineDialog.close();
+});
+
+addQuest.addEventListener("click", () => {
+  questLineHeading.textContent = currentProject.name;
+  questDialog.showModal();
+});
+addTodoCancelBtn.addEventListener("click", () => {
+  addTodoForm.reset();
+  questDialog.close();
+});
 
 addProjectForm.addEventListener("submit", (e) => {
   e.preventDefault();
 
-  const name = projectNameInput.value.trim() || "New Quest";
+  const name = projectNameInput.value.trim() || "New Quest Line";
   const newProject = new Project(name);
   addProject(newProject);
   addProjectForm.reset();
   saveAndRender();
+  questLineDialog.close();
 });
 
 addTodoForm.addEventListener("submit", (e) => {
   e.preventDefault();
 
-  const title = todoTitleInput.value.trim() || "New Todo";
+  const title = todoTitleInput.value.trim() || "New Quest";
   const description = todoDescriptionInput.value;
   const dueDate = todoDueDateInput.value;
   const priority = todoPriorityInput.value;
@@ -122,6 +149,7 @@ addTodoForm.addEventListener("submit", (e) => {
   currentProject.addTodo(newTodo);
   addTodoForm.reset();
   saveAndRender();
+  questDialog.close();
 });
 
 export function listProjects() {
@@ -176,48 +204,6 @@ export function renderProject() {
   } else {
     projectContent.appendChild(createTodoView(activeTodo));
   }
-}
-
-function createTodoItem(todo) {
-  const checkbox = document.createElement("input");
-  const item = document.createElement("li");
-  const details = document.createElement("details");
-  const summary = document.createElement("summary");
-  const title = document.createElement("span");
-
-  item.classList.add("todo-item");
-  title.textContent = todo.title;
-  summary.appendChild(title);
-  details.appendChild(summary);
-  if (editingTodoId === todo.id) {
-    details.appendChild(createTodoForm(todo));
-  } else {
-    details.appendChild(createTodoView(todo));
-  }
-  details.addEventListener("toggle", () => {
-    openTodoId = details.open ? todo.id : null;
-  });
-  details.open = openTodoId === todo.id;
-  item.appendChild(details);
-  checkbox.classList.add("checkbox-status");
-  checkbox.type = "checkbox";
-  checkbox.checked = todo.completed;
-  if (todo.completed === true) {
-    title.classList.add("completed");
-  }
-  summary.appendChild(checkbox);
-  checkbox.addEventListener("change", (e) => {
-    todo.toggleComplete();
-    saveAndRender();
-  });
-  let deleteBtn = document.createElement("button");
-  deleteBtn.textContent = "x";
-  summary.appendChild(deleteBtn);
-  deleteBtn.addEventListener("click", () => {
-    currentProject.removeTodo(todo.id);
-    saveAndRender();
-  });
-  return item;
 }
 
 function createFormRow(labelText, input) {
@@ -339,4 +325,11 @@ function createSideBarTodo(todo, project) {
     renderProject();
   });
   return todoSlot;
+}
+
+function createDialog(form) {
+  const formDialog = document.createElement("dialog");
+  formDialog.appendChild(form);
+  projectDesk.appendChild(formDialog);
+  return formDialog;
 }
