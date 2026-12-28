@@ -113,6 +113,19 @@ const questDialog = createDialog(addTodoForm);
 addQuestLine.addEventListener("click", () => {
   questLineDialog.showModal();
 });
+
+abandonQuestLine.addEventListener("click", () => {
+  if (currentProject.id === getProjects()[0].id) {
+    return;
+  }
+  if (!confirm(`Abandon ${currentProject.name} Quest Line?`)) return;
+  removeProject(currentProject.id);
+  currentProject = getProjects()[0];
+  selectedTodoId = null;
+  editingTodoId = null;
+  saveAndRender();
+});
+
 projectFormCancelBtn.addEventListener("click", () => {
   addProjectForm.reset();
   questLineDialog.close();
@@ -122,6 +135,18 @@ addQuest.addEventListener("click", () => {
   questLineHeading.textContent = currentProject.name;
   questDialog.showModal();
 });
+
+abandonQuest.addEventListener("click", () => {
+  const todos = currentProject.todos;
+  const activeTodo = todos.find((todo) => todo.id === selectedTodoId);
+  if (!activeTodo) return;
+  if (!confirm(`Abandon ${activeTodo.title}`)) return;
+  currentProject.removeTodo(selectedTodoId);
+  editingTodoId = null;
+  selectedTodoId = currentProject.todos[0]?.id || null;
+  saveAndRender();
+});
+
 addTodoCancelBtn.addEventListener("click", () => {
   addTodoForm.reset();
   questDialog.close();
@@ -158,28 +183,18 @@ export function listProjects() {
   for (const project of projects) {
     const projectSlot = document.createElement("div");
     const projectName = document.createElement("h2");
-    const removeBtn = document.createElement("button");
-    removeBtn.textContent = "Abandon Quest";
+
     projectSlot.addEventListener("click", () => {
       currentProject = project;
       renderProject();
     });
-    removeBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      removeProject(project.id);
-      if (project === currentProject) {
-        currentProject = projects[0];
-      }
-      saveAndRender();
-    });
+
     projectName.textContent = project.name;
     projectSlot.appendChild(projectName);
     for (const todo of project.todos) {
       projectSlot.appendChild(createSideBarTodo(todo, project));
     }
-    if (project !== projects[0]) {
-      projectSlot.appendChild(removeBtn);
-    }
+
     projectSlot.classList.add("project-slot");
     projectList.appendChild(projectSlot);
   }
