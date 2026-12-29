@@ -188,6 +188,17 @@ body::before {
         }
         div {
           color: var(--row-color);
+          margin-inline: -8px;
+          padding-inline: 16px;
+        }
+        .selected-todo {
+          background: linear-gradient(
+            to right,
+            color-mix(in srgb, var(--row-color) 40%, transparent),
+            color-mix(in srgb, var(--row-color) 10%, transparent),
+            transparent
+          );
+          color: white;
         }
       }
     }
