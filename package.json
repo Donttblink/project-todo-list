@@ -27,5 +27,10 @@
     "webpack": "^5.114.1",
     "webpack-cli": "^7.3.3",
     "webpack-dev-server": "^6.4.1"
+  },
+  "dependencies": {
+    "@fontsource/cinzel": "^6.0.0",
+    "@fontsource/marcellus": "^6.0.0",
+    "@fontsource/medievalsharp": "^6.0.0"
   }
 }
