@@ -15,6 +15,8 @@ const projectList = document.createElement("div");
 const projectArea = document.createElement("div");
 const projectContent = document.createElement("div");
 const projectFooter = document.createElement("footer");
+const questLineBtns = document.createElement("div");
+const questBtns = document.createElement("div");
 const addQuest = document.createElement("button");
 const abandonQuest = document.createElement("button");
 const addQuestLine = document.createElement("button");
@@ -36,11 +38,15 @@ abandonQuest.classList.add("project-button", "abandon-quest");
 abandonQuest.textContent = "Abandon Quest";
 abandonQuestLine.classList.add("project-button", "abandon-quest-line");
 abandonQuestLine.textContent = "Abandon Quest Line";
+questLineBtns.appendChild(addQuestLine);
+questLineBtns.appendChild(abandonQuestLine);
+questLineBtns.classList.add("quest-line-btns");
+questBtns.appendChild(addQuest);
+questBtns.appendChild(abandonQuest);
+questBtns.classList.add("quest-btns");
 
-projectFooter.appendChild(addQuestLine);
-projectFooter.appendChild(abandonQuestLine);
-projectFooter.appendChild(addQuest);
-projectFooter.appendChild(abandonQuest);
+projectFooter.appendChild(questLineBtns);
+projectFooter.appendChild(questBtns);
 
 questlog.appendChild(projectBar);
 questlog.appendChild(projectArea);
