@@ -74,6 +74,9 @@ addProjectForm.appendChild(projectFormLabel);
 addProjectForm.appendChild(projectFormBtn);
 addProjectForm.appendChild(projectFormCancelBtn);
 const questLineDialog = createDialog(addProjectForm);
+questLineDialog.addEventListener("close", () => {
+  addProjectForm.reset();
+});
 
 const addTodoForm = document.createElement("form");
 const todoTitleInput = document.createElement("input");
@@ -116,6 +119,9 @@ addTodoForm.appendChild(createFormRow("Priority", todoPriorityInput));
 
 addTodoForm.appendChild(addTodoBtnRow);
 const questDialog = createDialog(addTodoForm);
+questDialog.addEventListener("close", () => {
+  addTodoForm.reset();
+});
 
 addQuestLine.addEventListener("click", () => {
   questLineDialog.showModal();
@@ -135,7 +141,6 @@ abandonQuestLine.addEventListener("click", () => {
 });
 
 projectFormCancelBtn.addEventListener("click", () => {
-  addProjectForm.reset();
   questLineDialog.close();
 });
 
@@ -157,7 +162,6 @@ abandonQuest.addEventListener("click", () => {
 });
 
 addTodoCancelBtn.addEventListener("click", () => {
-  addTodoForm.reset();
   questDialog.close();
 });
 
@@ -167,7 +171,6 @@ addProjectForm.addEventListener("submit", (e) => {
   const name = projectNameInput.value.trim() || "New Quest Line";
   const newProject = new Project(name);
   addProject(newProject);
-  addProjectForm.reset();
   saveAndRender();
   questLineDialog.close();
 });
@@ -181,7 +184,6 @@ addTodoForm.addEventListener("submit", (e) => {
   const priority = todoPriorityInput.value;
   const newTodo = new ToDo(title, description, dueDate, priority);
   currentProject.addTodo(newTodo);
-  addTodoForm.reset();
   saveAndRender();
   questDialog.close();
 });
@@ -286,6 +288,9 @@ function createSideBarTodo(todo, project) {
     e.stopPropagation();
     todo.toggleComplete();
     saveAndRender();
+  });
+  todoChecked.addEventListener("mousedown", (e) => {
+    e.stopPropagation();
   });
 
   todoSlot.addEventListener("mousedown", (e) => {
