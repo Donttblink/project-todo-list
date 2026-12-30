@@ -5,6 +5,7 @@ import { saveProjects } from "./storage";
 
 let currentProject = null;
 let selectedTodoId = null;
+let editingField = null;
 let editingTodoId = null;
 
 const projectDesk = document.querySelector(".content");
@@ -129,6 +130,7 @@ abandonQuestLine.addEventListener("click", () => {
   currentProject = getProjects()[0];
   selectedTodoId = null;
   editingTodoId = null;
+  editingField = null;
   saveAndRender();
 });
 
@@ -149,6 +151,7 @@ abandonQuest.addEventListener("click", () => {
   if (!confirm(`Abandon ${activeTodo.title}`)) return;
   currentProject.removeTodo(selectedTodoId);
   editingTodoId = null;
+  editingField = null;
   selectedTodoId = currentProject.todos[0]?.id || null;
   saveAndRender();
 });
@@ -220,11 +223,7 @@ export function renderProject() {
     projectContent.appendChild(noTodo);
     return;
   }
-  if (activeTodo.id === editingTodoId) {
-    projectContent.appendChild(createTodoForm(activeTodo));
-  } else {
-    projectContent.appendChild(createTodoView(activeTodo));
-  }
+  projectContent.appendChild(createTodoView(activeTodo));
 }
 
 function createFormRow(labelText, input) {
@@ -237,82 +236,26 @@ function createFormRow(labelText, input) {
 
 function createTodoView(todo) {
   const container = document.createElement("div");
-  const title = document.createElement("h2");
-  const description = document.createElement("p");
-  const dueDate = document.createElement("p");
-  const priority = document.createElement("p");
-  const editBtn = document.createElement("button");
+  const dueDateHeading = document.createElement("h3");
+  const priorityHeading = document.createElement("h3");
 
-  container.appendChild(title);
-  container.appendChild(description);
-  container.appendChild(dueDate);
-  container.appendChild(priority);
-  container.appendChild(editBtn);
+  container.appendChild(
+    createEditField(todo, "text", "title", "h2", "New Quest"),
+  );
+  container.appendChild(createEditField(todo, "textarea", "description"));
+  container.appendChild(dueDateHeading);
+  container.appendChild(
+    createEditField(todo, "date", "dueDate", "p", "No Deadline"),
+  );
+  container.appendChild(priorityHeading);
+  const priorityField = createEditField(todo, "select", "priority");
+  priorityField.classList.add(`priority-${todo.priority}`);
+  container.appendChild(priorityField);
 
-  title.textContent = `${todo.title}`;
-  description.textContent = `Task: ${todo.description}`;
-  dueDate.textContent = `Due: ${todo.dueDate}`;
-  priority.textContent = `Priority: ${todo.priority}`;
-  editBtn.textContent = "Edit";
+  dueDateHeading.textContent = "Due";
+  priorityHeading.textContent = "Priority";
 
-  editBtn.addEventListener("click", () => {
-    editingTodoId = todo.id;
-    renderProject();
-  });
   return container;
-}
-
-function createTodoForm(todo) {
-  const form = document.createElement("form");
-  const titleEdit = document.createElement("input");
-  const descriptionEdit = document.createElement("textarea");
-  const dueDateEdit = document.createElement("input");
-  const priorityEdit = document.createElement("select");
-  const saveBtn = document.createElement("button");
-  const cancelBtn = document.createElement("button");
-
-  form.appendChild(createFormRow("Name", titleEdit));
-  form.appendChild(createFormRow("Description", descriptionEdit));
-  form.appendChild(createFormRow("Due", dueDateEdit));
-  form.appendChild(createFormRow("Priority", priorityEdit));
-  form.appendChild(saveBtn);
-  form.appendChild(cancelBtn);
-
-  dueDateEdit.type = "date";
-  titleEdit.value = todo.title;
-  descriptionEdit.value = todo.description;
-  dueDateEdit.value = todo.dueDate;
-  saveBtn.textContent = "Save";
-  cancelBtn.textContent = "Cancel";
-  cancelBtn.type = "button";
-
-  for (const priority of PRIORITIES) {
-    const option = document.createElement("option");
-    option.value = priority;
-    option.textContent = priority;
-    priorityEdit.appendChild(option);
-  }
-  priorityEdit.value = todo.priority;
-
-  form.addEventListener("submit", (e) => {
-    e.preventDefault();
-    todo.update({
-      title: titleEdit.value.trim() || todo.title,
-      description: descriptionEdit.value,
-      dueDate: dueDateEdit.value,
-      priority: priorityEdit.value,
-    });
-    editingTodoId = null;
-    saveAndRender();
-  });
-
-  cancelBtn.addEventListener("click", (e) => {
-    e.preventDefault();
-    editingTodoId = null;
-    renderProject();
-  });
-
-  return form;
 }
 
 function saveAndRender() {
@@ -345,7 +288,7 @@ function createSideBarTodo(todo, project) {
     saveAndRender();
   });
 
-  todoSlot.addEventListener("click", (e) => {
+  todoSlot.addEventListener("mousedown", (e) => {
     e.stopPropagation();
     currentProject = project;
     selectedTodoId = todo.id;
@@ -360,4 +303,66 @@ function createDialog(form) {
   formDialog.appendChild(form);
   projectDesk.appendChild(formDialog);
   return formDialog;
+}
+
+function createEditField(
+  todo,
+  inputType,
+  fieldName,
+  displayTag = "p",
+  fallback = "",
+) {
+  if (todo.id === editingTodoId && fieldName === editingField) {
+    let finished = false;
+    let field;
+    if (inputType === "textarea" || inputType === "select") {
+      field = document.createElement(inputType);
+    } else {
+      field = document.createElement("input");
+      field.type = inputType;
+    }
+    if (inputType === "select") {
+      for (const priority of PRIORITIES) {
+        const option = document.createElement("option");
+        option.value = priority;
+        option.textContent = priority;
+        field.appendChild(option);
+      }
+      field.addEventListener("change", save);
+    }
+    field.value = todo[fieldName];
+    function save() {
+      if (finished) return;
+      finished = true;
+      const value =
+        fieldName === "title" ? field.value.trim() || todo.title : field.value;
+      todo.update({ [fieldName]: value });
+      editingTodoId = null;
+      editingField = null;
+      saveAndRender();
+    }
+    field.addEventListener("blur", save);
+    field.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        save();
+      } else if (e.key === "Escape") {
+        if (finished) return;
+        finished = true;
+        editingTodoId = null;
+        editingField = null;
+        renderProject();
+      }
+    });
+    return field;
+  } else {
+    const display = document.createElement(displayTag);
+    display.textContent = todo[fieldName] || fallback;
+    display.addEventListener("dblclick", () => {
+      editingTodoId = todo.id;
+      editingField = fieldName;
+      renderProject();
+      projectContent.querySelector("input, textarea, select").focus();
+    });
+    return display;
+  }
 }
