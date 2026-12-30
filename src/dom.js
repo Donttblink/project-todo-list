@@ -326,12 +326,15 @@ function createEditField(
       field = document.createElement("input");
       field.type = inputType;
     }
+    field.classList.add("inline-edit");
     if (inputType === "select") {
       for (const priority of PRIORITIES) {
         const option = document.createElement("option");
         option.value = priority;
         option.textContent = priority;
         field.appendChild(option);
+        option.classList.add("inline-edit-option");
+        option.classList.add(`priority-${priority}`);
       }
       field.addEventListener("change", save);
     }
@@ -367,6 +370,7 @@ function createEditField(
       editingField = fieldName;
       renderProject();
       projectContent.querySelector("input, textarea, select").focus();
+      window.getSelection().removeAllRanges();
     });
     return display;
   }
