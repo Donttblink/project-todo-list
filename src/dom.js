@@ -2,11 +2,13 @@ import { removeProject, getProjects, addProject } from "./projectManager";
 import { Project } from "./project";
 import { ToDo, PRIORITIES } from "./todo";
 import { saveProjects } from "./storage";
+import bookIcon from "./assets/UI-QuestLog-BookIcon.PNG";
 
 let currentProject = null;
 let selectedTodoId = null;
 let editingField = null;
 let editingTodoId = null;
+let pendingAction = null;
 
 const projectDesk = document.querySelector(".content");
 const projectHeader = document.createElement("header");
@@ -22,7 +24,10 @@ const addQuest = document.createElement("button");
 const abandonQuest = document.createElement("button");
 const addQuestLine = document.createElement("button");
 const abandonQuestLine = document.createElement("button");
+const bookImg = document.createElement("img");
 
+bookImg.src = bookIcon;
+bookImg.classList.add("book-icon");
 projectHeader.classList.add("project-header");
 projectHeader.textContent = "Quest Log";
 questlog.classList.add("quest-log");
@@ -55,6 +60,7 @@ projectBar.appendChild(projectList);
 projectDesk.appendChild(projectHeader);
 projectDesk.appendChild(questlog);
 projectDesk.appendChild(projectFooter);
+projectDesk.appendChild(bookImg);
 projectArea.appendChild(projectContent);
 
 const addProjectForm = document.createElement("form");
@@ -64,9 +70,12 @@ const projectFormBtn = document.createElement("button");
 const projectFormCancelBtn = document.createElement("button");
 
 addProjectForm.classList.add("project-add-form");
+projectNameInput.classList.add("inline-edit");
 projectFormLabel.textContent = "New Quest Line";
 projectFormBtn.textContent = "Add Quest Line";
+projectFormBtn.classList.add("project-button");
 projectFormCancelBtn.textContent = "Cancel";
+projectFormCancelBtn.classList.add("project-button");
 projectFormCancelBtn.type = "button";
 
 projectFormLabel.appendChild(projectNameInput);
@@ -77,6 +86,7 @@ const questLineDialog = createDialog(addProjectForm);
 questLineDialog.addEventListener("close", () => {
   addProjectForm.reset();
 });
+questLineDialog.classList.add("dialog-small");
 
 const addTodoForm = document.createElement("form");
 const todoTitleInput = document.createElement("input");
@@ -89,14 +99,20 @@ const addTodoBtn = document.createElement("button");
 const addTodoCancelBtn = document.createElement("button");
 
 addTodoForm.classList.add("todo-form");
+todoTitleInput.classList.add("inline-edit");
+todoDueDateInput.classList.add("inline-edit");
+todoDescriptionInput.classList.add("inline-edit");
+todoPriorityInput.classList.add("inline-edit");
 todoTitleInput.classList.add("todo-title");
 todoDescriptionInput.classList.add("todo-description");
 todoDueDateInput.classList.add("todo-duedate");
 todoDueDateInput.type = "date";
 todoPriorityInput.classList.add("todo-priority");
 addTodoBtn.textContent = "Add Quest";
+addTodoBtn.classList.add("project-button");
 addTodoBtnRow.classList.add("form-row", "form-submit");
 addTodoCancelBtn.textContent = "Cancel";
+addTodoCancelBtn.classList.add("project-button");
 addTodoCancelBtn.type = "button";
 
 for (const priority of PRIORITIES) {
@@ -123,6 +139,38 @@ questDialog.addEventListener("close", () => {
   addTodoForm.reset();
 });
 
+const confirmForm = document.createElement("form");
+const confirmFormContent = document.createElement("p");
+const confirmBtn = document.createElement("button");
+const confirmFormCancel = document.createElement("button");
+const confirmFormBtnRow = document.createElement("div");
+
+confirmFormCancel.type = "button";
+confirmFormCancel.textContent = "Cancel";
+confirmFormCancel.classList.add("project-button");
+confirmBtn.textContent = "Abandon";
+confirmBtn.classList.add("project-button");
+confirmForm.appendChild(confirmFormContent);
+confirmFormBtnRow.appendChild(confirmBtn);
+confirmFormBtnRow.appendChild(confirmFormCancel);
+confirmFormBtnRow.classList.add("form-row", "form-submit");
+confirmForm.appendChild(confirmFormBtnRow);
+
+const confirmDialog = createDialog(confirmForm);
+confirmDialog.classList.add("dialog-small");
+
+confirmFormCancel.addEventListener("click", () => {
+  confirmDialog.close();
+});
+confirmDialog.addEventListener("close", () => {
+  pendingAction = null;
+});
+confirmForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  pendingAction();
+  confirmDialog.close();
+});
+
 addQuestLine.addEventListener("click", () => {
   questLineDialog.showModal();
 });
@@ -131,13 +179,16 @@ abandonQuestLine.addEventListener("click", () => {
   if (currentProject.id === getProjects()[0].id) {
     return;
   }
-  if (!confirm(`Abandon ${currentProject.name} Quest Line?`)) return;
-  removeProject(currentProject.id);
-  currentProject = getProjects()[0];
-  selectedTodoId = null;
-  editingTodoId = null;
-  editingField = null;
-  saveAndRender();
+  confirmFormContent.textContent = `Abandon ${currentProject.name} Quest Line?`;
+  pendingAction = () => {
+    removeProject(currentProject.id);
+    currentProject = getProjects()[0];
+    selectedTodoId = null;
+    editingTodoId = null;
+    editingField = null;
+    saveAndRender();
+  };
+  confirmDialog.showModal();
 });
 
 projectFormCancelBtn.addEventListener("click", () => {
@@ -153,12 +204,15 @@ abandonQuest.addEventListener("click", () => {
   const todos = currentProject.todos;
   const activeTodo = todos.find((todo) => todo.id === selectedTodoId);
   if (!activeTodo) return;
-  if (!confirm(`Abandon ${activeTodo.title}`)) return;
-  currentProject.removeTodo(selectedTodoId);
-  editingTodoId = null;
-  editingField = null;
-  selectedTodoId = currentProject.todos[0]?.id || null;
-  saveAndRender();
+  confirmFormContent.textContent = `Abandon ${activeTodo.title} Quest?`;
+  pendingAction = () => {
+    currentProject.removeTodo(selectedTodoId);
+    editingTodoId = null;
+    editingField = null;
+    selectedTodoId = currentProject.todos[0]?.id || null;
+    saveAndRender();
+  };
+  confirmDialog.showModal();
 });
 
 addTodoCancelBtn.addEventListener("click", () => {
@@ -171,6 +225,8 @@ addProjectForm.addEventListener("submit", (e) => {
   const name = projectNameInput.value.trim() || "New Quest Line";
   const newProject = new Project(name);
   addProject(newProject);
+  currentProject = newProject;
+  selectedTodoId = null;
   saveAndRender();
   questLineDialog.close();
 });
@@ -198,6 +254,7 @@ export function listProjects() {
     projectSlot.addEventListener("click", () => {
       currentProject = project;
       renderProject();
+      listProjects();
     });
 
     projectName.textContent = project.name;
@@ -207,6 +264,9 @@ export function listProjects() {
     }
 
     projectSlot.classList.add("project-slot");
+    if (project === currentProject) {
+      projectName.classList.add("active-quest-line");
+    }
     projectList.appendChild(projectSlot);
   }
 }
@@ -222,6 +282,7 @@ export function renderProject() {
   if (activeTodo === undefined) {
     const noTodo = document.createElement("h2");
     noTodo.textContent = "Select a Quest and start your journey";
+    noTodo.classList.add("empty-state");
     projectContent.appendChild(noTodo);
     return;
   }
@@ -282,6 +343,7 @@ function createSideBarTodo(todo, project) {
   todoSlot.classList.add(`priority-${todo.priority}`);
   if (todo.completed) {
     todoName.classList.add("completed");
+    todoSlot.classList.add("completed");
   }
 
   todoChecked.addEventListener("click", (e) => {
@@ -307,6 +369,8 @@ function createDialog(form) {
   const formDialog = document.createElement("dialog");
   formDialog.appendChild(form);
   projectDesk.appendChild(formDialog);
+  formDialog.classList.add("dialog-box");
+  formDialog.closedBy = "any";
   return formDialog;
 }
 
@@ -333,7 +397,6 @@ function createEditField(
         option.value = priority;
         option.textContent = priority;
         field.appendChild(option);
-        option.classList.add("inline-edit-option");
         option.classList.add(`priority-${priority}`);
       }
       field.addEventListener("change", save);
@@ -365,6 +428,7 @@ function createEditField(
   } else {
     const display = document.createElement(displayTag);
     display.textContent = todo[fieldName] || fallback;
+    display.classList.add("editable");
     display.addEventListener("dblclick", () => {
       editingTodoId = todo.id;
       editingField = fieldName;

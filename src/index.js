@@ -12,5 +12,5 @@ if (saved !== null) {
   setProjects(saved);
 }
 
-listProjects();
 renderProject();
+listProjects();
