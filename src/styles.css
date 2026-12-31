@@ -167,6 +167,8 @@ body {
   grid-area: main;
   display: flex;
   gap: 22px;
+  min-height: 0;
+  min-width: 0;
 
   .project-bar,
   .project-area {
@@ -174,6 +176,7 @@ body {
     box-shadow:
       0 0 0 1px var(--brass-line),
       inset 0 0 6px rgba(0, 0, 0, 0.9);
+    min-width: 0;
   }
   .project-bar {
     flex: 1;
@@ -250,14 +253,22 @@ body {
     background-image: url("./assets/QuestBG-cropped.png");
     background-repeat: no-repeat;
     background-size: 100% 100%;
-    padding-left: 18px;
-    padding-top: 18px;
+    padding: 18px;
     color: var(--ink);
+    overflow-y: auto;
+    .field-hint {
+      color: color-mix(in srgb, var(--ink) 60%, transparent);
+      font-style: italic;
+    }
+    .project-content:has(.empty-state) {
+      height: 100%;
+      display: grid;
+      place-items: center;
+    }
     .empty-state {
       color: color-mix(in srgb, var(--ink) 60%, transparent);
       font-style: italic;
       text-align: center;
-      padding-top: 40%;
     }
     h2 {
       font-family: "MedievalSharp", serif;
@@ -433,4 +444,34 @@ select.inline-edit option.priority-urgent {
 
 .dialog-box::backdrop {
   background: rgba(0, 0, 0, 0.8);
+}
+
+@media (max-width: 600px) {
+  .content {
+    width: 95%;
+    height: 95dvh;
+  }
+  .quest-log {
+    flex-direction: column;
+    gap: 12px;
+  }
+  .quest-log .project-bar {
+    flex: 0 0 35%;
+  }
+  .project-footer > div {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .project-footer .project-button {
+    width: 100%;
+    font-size: 12px;
+  }
+  .book-icon {
+    width: 48px;
+    height: 48px;
+    top: -8px;
+    left: -4px;
+  }
 }

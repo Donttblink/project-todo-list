@@ -305,7 +305,15 @@ function createTodoView(todo) {
   container.appendChild(
     createEditField(todo, "text", "title", "h2", "New Quest"),
   );
-  container.appendChild(createEditField(todo, "textarea", "description"));
+  container.appendChild(
+    createEditField(
+      todo,
+      "textarea",
+      "description",
+      "p",
+      "Add a description...",
+    ),
+  );
   container.appendChild(dueDateHeading);
   container.appendChild(
     createEditField(todo, "date", "dueDate", "p", "No Deadline"),
@@ -429,7 +437,13 @@ function createEditField(
     const display = document.createElement(displayTag);
     display.textContent = todo[fieldName] || fallback;
     display.classList.add("editable");
-    display.addEventListener("dblclick", () => {
+    if (!todo[fieldName]) {
+      display.classList.add("field-hint");
+    }
+    const responsiveEdit = matchMedia("(pointer: coarse)").matches
+      ? "click"
+      : "dblclick";
+    display.addEventListener(responsiveEdit, () => {
       editingTodoId = todo.id;
       editingField = fieldName;
       renderProject();
